@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "topmovie-2-backend"
+version = "2.0.0"
+description = "TopMovie 2 企业级电影系统后端：认证、Redis 缓存、分层架构"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "configdict>=2.14.2",
+    "fastapi>=0.141.1",
+    "pandas>=3.0.5",
+    "pandas-stubs~=3.0.5",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.6.0",
+    "PyJWT>=2.10.0",
+    "bcrypt>=4.2.0",
+    "redis>=5.2.0",
+    "pymysql>=1.2.0",
+    "psycopg2-binary>=2.9.9",
+    "spglib>=2.7.0",
+    "sqlalchemy>=2.0.52",
+    "uvicorn>=0.52.3",
+]
+
+[project.scripts]
+topmovie = "topmovie.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx2>=0.1.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.vercel]
+entrypoint = "topmovie.main:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]

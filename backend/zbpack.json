@@ -1,0 +1,7 @@
+{
+  "python": {
+    "entry": "main.py",
+    "package_manager": "pip",
+    "version": "3.12"
+  }
+}

@@ -1,0 +1,15 @@
+**/__pycache__/
+*.pyc
+*.log
+*.db
+
+backend/.venv/
+backend/src/*.egg-info/
+backend/*.log
+
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/*.log
+
+.DS_Store
