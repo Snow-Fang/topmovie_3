@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopMovie 3 后端分层架构思维导图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    color: #1e293b;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 28px;
+  }
+  .tree {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .node {
+    margin-bottom: 2px;
+  }
+  .node-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border-left: 3.5px solid #999;
+    cursor: default;
+    transition: background .15s;
+    user-select: none;
+  }
+  .node-row:hover { background: #f8fafc; }
+  .node-row.has-children { cursor: pointer; }
+  .node-row.has-children:hover { background: #f1f5f9; }
+  .arrow {
+    font-size: 11px;
+    font-weight: 700;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+    transition: transform .2s;
+  }
+  .arrow.collapsed { transform: rotate(-90deg); }
+  .node-label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #1e293b;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 1px;
+    line-height: 1.45;
+  }
+  .node-body { flex: 1; min-width: 0; }
+  .children { padding-left: 28px; overflow: hidden; transition: max-height .3s ease; }
+  .children.collapsed { max-height: 0 !important; }
+  .depth-0 > .node-row { background: var(--bg); border-left-color: var(--c); }
+  .depth-0 > .node-row .node-label { font-size: 16px; }
+  .depth-1 > .node-row { border-left-color: var(--c); }
+  .depth-2 > .node-row { border-left-color: var(--c); }
+  .depth-3 > .node-row { border-left-color: var(--c); }
+
+  .legend {
+    max-width: 760px;
+    margin: 20px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #475569;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>TopMovie 3 后端分层架构</h1>
+<p class="subtitle">点击有箭头的节点可展开 / 折叠，覆盖认证、权限、缓存、分层与测试</p>
+
+<div class="tree" id="tree"></div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-dot" style="background:#6366f1"></span>应用入口</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span>生命周期</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#ec4899"></span>中间件</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>认证与权限</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>业务路由</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#0ea5e9"></span>领域模型</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>基础设施</span>
+</div>
+
+<script>
+const data = {
+  label: "FastAPI App",
+  sub: "main.py — 应用入口、异常处理、路由组装中心",
+  color: "#6366f1",
+  children: [
+    {
+      label: "Lifespan 生命周期",
+      sub: "启动时自动建表、初始化权限、导入电影、创建管理员",
+      color: "#8b5cf6",
+      children: [
+        { label: "ensure_schema()", sub: "create_all 建表，MySQL 下自动补列和补外键", color: "#a78bfa" },
+        { label: "seed_roles_and_rights()", sub: "初始化 admin/user 角色和 movie:create 等权限码", color: "#a78bfa" },
+        { label: "seed_top30()", sub: "从 douban_top30.json 导入 30 部电影及导演/演员关系", color: "#a78bfa" },
+        { label: "repair_movie_relations()", sub: "回填历史电影缺失的 director_id 外键", color: "#a78bfa" },
+        { label: "ensure_admin_user()", sub: "创建默认管理员并绑定 admin 角色", color: "#a78bfa" },
+      ],
+    },
+    {
+      label: "Middleware 中间件",
+      sub: "跨域支持 + 请求关联 ID + 访问日志",
+      color: "#ec4899",
+      children: [
+        { label: "CORSMiddleware", sub: "允许前后端跨端口开发与云端部署", color: "#f472b6" },
+        { label: "request_context_middleware", sub: "为每个请求生成 X-Request-ID，记录 method/path/status/耗时", color: "#f472b6" },
+      ],
+    },
+    {
+      label: "Auth Router — /auth",
+      sub: "JWT 登录注册、刷新令牌、登出、当前用户",
+      color: "#f59e0b",
+      children: [
+        { label: "POST /auth/register", sub: "bcrypt 哈希密码，创建用户并绑定 user 角色", color: "#fbbf24" },
+        { label: "POST /auth/login", sub: "校验密码 → 签发 access token + refresh token", color: "#fbbf24" },
+        { label: "POST /auth/refresh", sub: "用 Redis 中的 refresh token 换取新令牌并轮换", color: "#fbbf24" },
+        { label: "POST /auth/logout", sub: "删除 refresh token，access token 加入黑名单", color: "#fbbf24" },
+        { label: "GET /auth/me", sub: "返回当前用户及角色编码列表", color: "#fbbf24" },
+      ],
+    },
+    {
+      label: "Permission Model — RBAC",
+      sub: "用户 → 角色 → 权限，接口按权限码校验",
+      color: "#f59e0b",
+      children: [
+        { label: "require_permission()", sub: "FastAPI 依赖工厂，例如 require_permission('movie:create')", color: "#fbbf24" },
+        { label: "permission_service", sub: "get_user_right_codes() 解析用户所有角色的权限码集合", color: "#fbbf24" },
+        { label: "Admin Router — /admin", sub: "用户角色分配、角色权限分配、审计日志", color: "#fb923c" },
+        { label: "audit_logs", sub: "记录 CREATE / UPDATE / DELETE / ASSIGN_ROLES 等操作", color: "#fb923c" },
+      ],
+    },
+    {
+      label: "Movies Router — /movies",
+      sub: "只读接口全员可看，写接口按权限码控制",
+      color: "#10b981",
+      children: [
+        {
+          label: "MovieService",
+          sub: "业务编排：导演外键、审计日志、缓存失效",
+          color: "#34d399",
+          children: [
+            { label: "create()", sub: "自动查找/创建 Director 并关联 director_id", color: "#6ee7b7" },
+            { label: "update()", sub: "修改字段并同步导演关系", color: "#6ee7b7" },
+            { label: "delete()", sub: "删除电影并记录审计", color: "#6ee7b7" },
+            { label: "list / count", sub: "分页、排序、关键词搜索", color: "#6ee7b7" },
+          ],
+        },
+        {
+          label: "MovieRepository",
+          sub: "movie_repository.py — SQLAlchemy 查询封装",
+          color: "#34d399",
+        },
+      ],
+    },
+    {
+      label: "Analytics Router — /api/analytics/douban",
+      sub: "pandas 分析 + Redis 缓存，权限码 analytics:read",
+      color: "#10b981",
+      children: [
+        {
+          label: "analytics_service",
+          sub: "先读 Redis，未命中再跑 pandas，结果缓存 300 秒",
+          color: "#34d399",
+          children: [
+            { label: "summary()", sub: "总电影数 / 均分 / 总票房 / 票房冠军", color: "#6ee7b7" },
+            { label: "top()", sub: "Top N 排名：票房 / 评分 / 年份", color: "#6ee7b7" },
+            { label: "by_director() / by_genre() / by_country()", sub: "多维分组统计", color: "#6ee7b7" },
+            { label: "roi()", sub: "投资回报率 = (票房-成本)/成本", color: "#6ee7b7" },
+            { label: "export_csv()", sub: "带 Token 下载 CSV", color: "#6ee7b7" },
+          ],
+        },
+      ],
+    },
+    {
+      label: "Domain 领域层",
+      sub: "models.py — SQLAlchemy ORM 模型定义",
+      color: "#0ea5e9",
+      children: [
+        { label: "User", sub: "用户表：密码哈希、状态、兼容角色字段", color: "#38bdf8" },
+        { label: "Role / Right", sub: "角色表和权限表，通过关联表连接", color: "#38bdf8" },
+        { label: "user_roles / role_rights", sub: "多对多关联表", color: "#38bdf8" },
+        { label: "Movie / Director / Studio / Actor", sub: "电影业务多表关系", color: "#38bdf8" },
+        { label: "AuditLog", sub: "操作审计日志表", color: "#38bdf8" },
+      ],
+    },
+    {
+      label: "Infra 基础设施层",
+      sub: "数据库、Redis、配置、安全、统一响应",
+      color: "#ef4444",
+      children: [
+        { label: "database.py", sub: "Engine / SessionLocal / get_db / ensure_schema", color: "#f87171" },
+        { label: "redis.py", sub: "缓存、刷新令牌、黑名单、登录限流，不可用时自动降级", color: "#f87171" },
+        { label: "config.py", sub: "pydantic-settings 统一管理 DATABASE_URL / REDIS_URL / JWT", color: "#f87171" },
+        { label: "security.py", sub: "bcrypt 密码哈希 + JWT 签发解析", color: "#f87171" },
+        { label: "exceptions / response", sub: "AppException + 统一 {code, msg, data} 响应", color: "#f87171" },
+      ],
+    },
+    {
+      label: "Tests",
+      sub: "pytest 冒烟测试：注册、登录、用户、电影、分析",
+      color: "#64748b",
+    },
+  ],
+};
+
+function createNode(node, depth) {
+  const hasChildren = node.children && node.children.length > 0;
+  const div = document.createElement("div");
+  div.className = "node depth-" + depth;
+  div.style.setProperty("--c", node.color);
+  if (depth === 0) div.style.setProperty("--bg", node.color + "18");
+
+  const row = document.createElement("div");
+  row.className = "node-row" + (hasChildren ? " has-children" : "");
+  row.style.borderLeftColor = node.color;
+  if (depth === 0) row.style.background = node.color + "18";
+
+  if (hasChildren) {
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "▼";
+    arrow.style.color = node.color;
+    row.appendChild(arrow);
+  }
+
+  const body = document.createElement("div");
+  body.className = "node-body";
+  const lbl = document.createElement("div");
+  lbl.className = "node-label";
+  if (depth === 0) lbl.style.fontSize = "16px";
+  lbl.textContent = node.label;
+  body.appendChild(lbl);
+  if (node.sub) {
+    const sub = document.createElement("div");
+    sub.className = "node-sub";
+    sub.textContent = node.sub;
+    body.appendChild(sub);
+  }
+  row.appendChild(body);
+  div.appendChild(row);
+
+  if (hasChildren) {
+    const childWrap = document.createElement("div");
+    childWrap.className = "children";
+    childWrap.style.paddingLeft = "28px";
+    node.children.forEach(child => {
+      childWrap.appendChild(createNode(child, depth + 1));
+    });
+    div.appendChild(childWrap);
+
+    let open = true;
+    row.addEventListener("click", () => {
+      open = !open;
+      const arrow = row.querySelector(".arrow");
+      if (open) {
+        childWrap.classList.remove("collapsed");
+        arrow.textContent = "▼";
+        arrow.classList.remove("collapsed");
+      } else {
+        childWrap.classList.add("collapsed");
+        arrow.textContent = "▶";
+        arrow.classList.add("collapsed");
+      }
+    });
+  }
+
+  return div;
+}
+
+document.getElementById("tree").appendChild(createNode(data, 0));
+</script>
+</body>
+</html>
