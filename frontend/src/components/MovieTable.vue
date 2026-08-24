@@ -40,6 +40,7 @@ function deleteMovie(movie) {
           <th>ID</th>
           <th>片名</th>
           <th>导演</th>
+          <th>主演</th>
           <th>类型</th>
           <th>评分</th>
           <th>年份</th>
@@ -49,15 +50,16 @@ function deleteMovie(movie) {
       </thead>
       <tbody>
         <tr v-if="loading">
-          <td :colspan="admin ? 8 : 7" class="state">加载中...</td>
+          <td :colspan="admin ? 9 : 8" class="state">加载中...</td>
         </tr>
         <tr v-else-if="movies.length === 0">
-          <td :colspan="admin ? 8 : 7" class="state">没有找到电影</td>
+          <td :colspan="admin ? 9 : 8" class="state">没有找到电影</td>
         </tr>
         <tr v-for="movie in movies" v-else :key="movie.id">
           <td class="mono">{{ movie.id }}</td>
           <td class="title">{{ movie.title }}</td>
           <td>{{ movie.director }}</td>
+          <td>{{ movie.actors && movie.actors.length ? movie.actors.map(a => a.name).join(' / ') : '-' }}</td>
           <td>{{ movie.genre }}</td>
           <td class="mono">{{ movie.rating }}</td>
           <td class="mono">{{ movie.release_year }}</td>

@@ -8,11 +8,13 @@ Path("./test_smoke.db").unlink(missing_ok=True)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from topmovie.infra.database import Base, engine  # noqa: E402
 from topmovie.main import app  # noqa: E402
 
 
 def test_auth_and_movie_apis():
     """冒烟测试：注册、登录、获取用户、电影列表和分析接口。"""
+    Base.metadata.create_all(bind=engine)
     with TestClient(app) as client:
         health = client.get("/health")
         assert health.status_code == 200

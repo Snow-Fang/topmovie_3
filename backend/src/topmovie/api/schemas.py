@@ -30,6 +30,14 @@ class MovieUpdate(MovieBase):
     rating: Optional[float] = Field(None, ge=0, le=10)
 
 # 响应模型：FastAPI 按它生成返回的 JSON，并校验返回值
+class ActorOut(BaseModel):
+    """演员信息响应模型。"""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
 class MovieOut(BaseModel):
     # from_attributes=True 表示可以直接从 SQLAlchemy ORM 对象读取属性
     model_config = ConfigDict(from_attributes=True)  # 关键：支持直接接收SQLAlchemy ORM对象
@@ -43,6 +51,7 @@ class MovieOut(BaseModel):
     country: Optional[str] = None
     budget: Optional[float] = None
     total_box_office: Optional[float] = None
+    actors: List[ActorOut] = Field(default_factory=list)  # 多对多关系：一部电影有多个演员
     created_at: Optional[datetime] = None  # 数据库返回 datetime，所以响应模型也用 datetime
 
 # 分页响应：列表接口不再只返回一个数组，而是带上总数和页码信息

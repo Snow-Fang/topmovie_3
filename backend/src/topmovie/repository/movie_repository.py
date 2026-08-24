@@ -1,5 +1,5 @@
 from typing import Optional, Literal
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import select, asc, desc, func
 from topmovie.domain.models import Movie
 
@@ -15,9 +15,9 @@ def create_movie(db: Session, movie: Movie) -> Movie:
 
 # 根据id查询单条电影
 def get_movie(db: Session, movie_id: int) -> Optional[Movie]:
-    """根据ID获取电影记录"""
-    # select(Movie) 等价于 SELECT * FROM movies；where 再加 WHERE id = ?
-    stmt = select(Movie).where(Movie.id == movie_id)
+    """根据ID获取电影记录，同时加载关联的演员数据"""
+    # selectinload 先查电影，再用 IN 查询演员，避免集合 JOIN 产生重复行
+    stmt = select(Movie).options(selectinload(Movie.actors)).where(Movie.id == movie_id)
     # scalar_one_or_none()：查到 0 条返回 None，查到 1 条返回对象
     result = db.execute(stmt).scalar_one_or_none()
     return result
@@ -52,7 +52,9 @@ def list_movies(
     skip = (page - 1) * size       # 跳过前几页的数据：第2页就跳过前10条
     order_func = asc if sort_order == "asc" else desc  # 选择升序/降序函数
     # getattr(Movie, sort_by) 等价于 Movie.id / Movie.rating，避免直接拼 SQL 字符串
-    stmt = select(Movie).order_by(order_func(getattr(Movie, sort_by))).offset(skip).limit(size)
+    # selectinload(Movie.actors) 分两次查询：先查电影（带分页），再用 IN 查询演员
+    # 比 joinedload 更适合分页，因为 JOIN 会让一部电影产生多行，导致 LIMIT 不准
+    stmt = select(Movie).options(selectinload(Movie.actors)).order_by(order_func(getattr(Movie, sort_by))).offset(skip).limit(size)
     if keyword:
         # contains() 生成 LIKE '%关键词%'；| 表示 OR，即标题或导演匹配都返回
         stmt = stmt.where(

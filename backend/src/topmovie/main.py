@@ -21,7 +21,7 @@ from topmovie.core.exceptions import AppException
 from topmovie.core.response import fail
 from topmovie.core.security import hash_password
 from topmovie.domain.models import Movie
-from topmovie.infra.database import SessionLocal, ensure_schema
+from topmovie.infra.database import SessionLocal
 from topmovie.repository.role_repository import RoleRepository
 from topmovie.repository.user_repository import UserRepository
 from topmovie.service.seed_service import (
@@ -58,8 +58,8 @@ def ensure_admin_user() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """启动时初始化表结构、Top30 数据和默认管理员。"""
-    ensure_schema()
+    """启动时初始化角色权限、Top30 数据和默认管理员。
+    表结构由 Alembic 迁移管理，启动前需运行 alembic upgrade head。"""
     seed_roles_and_rights()
     with SessionLocal() as db:
         exists = db.scalar(select(Movie.id).limit(1))

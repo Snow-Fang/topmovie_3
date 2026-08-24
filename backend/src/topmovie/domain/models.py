@@ -135,8 +135,8 @@ class Movie(Base):
     rating = Column(Float, nullable=False)  # 评分（小数）
     release_year= Column(Integer, nullable=False)  # 上映年份（整数）
     country = Column(String(100), nullable=True)
-    director_id = Column(Integer, ForeignKey("directors.id"), nullable=True)
-    studio_id = Column(Integer, ForeignKey("studios.id"), nullable=True)
+    director_id = Column(Integer, ForeignKey("directors.id", name="fk_movies_director", ondelete="SET NULL"), nullable=True)
+    studio_id = Column(Integer, ForeignKey("studios.id", name="fk_movies_studio", ondelete="SET NULL"), nullable=True)
     budget = Column(Float, nullable=True)
     total_box_office = Column(Float, nullable=True)
     # default=datetime.utcnow：插入时如果没有手动赋值，就用当前时间
