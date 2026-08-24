@@ -3,7 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/topmovie.iml" filepath="$PROJECT_DIR$/.idea/topmovie.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/topmovie-backend.iml" filepath="$PROJECT_DIR$/.idea/topmovie-backend.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/topmovie-2-backend.iml" filepath="$PROJECT_DIR$/.idea/topmovie-2-backend.iml" />
     </modules>
   </component>
 </project>
